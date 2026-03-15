@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Créditos</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>📊 Sistema de Gestión de Créditos</h1>
+    
+    <!-- ====== VISTA INICIO ====== -->
+    <div id="vista-inicio" class="vista-activa">
+        <!-- Buscador/Seleccionar Cliente -->
+        <div class="search-container">
+            <h2>📍 Buscar Cliente Existente</h2>
+            <div class="search-input-wrapper" style="position: relative;">
+                <span class="search-icon">🔍</span>
+                <input 
+                    type="text" 
+                    id="clienteSearch" 
+                    placeholder="Escribe el nombre del cliente..."
+                    autocomplete="off">
+                <button id="clearSearch" class="clear-btn" title="Limpiar búsqueda">✕</button>
+                <div id="buscador-dropdown" class="buscador-dropdown" style="display: none;">
+                    <ul id="lista-buscador"></ul>
+                </div>
+            </div>
+            <button id="seleccionarClienteBtn" class="btn-primary" style="margin-top: 10px;">Ver Detalle del Cliente</button>
+        </div>
+
+        <!-- Formulario Registro Nuevo Cliente CON CRÉDITO INICIAL -->
+        <div class="nuevo-cliente-form-container">
+            <h2>➕ Registrar Nuevo Cliente con Primer Crédito</h2>
+            <form id="formNuevoCliente">
+                <label for="nombreCliente">Nombre del Cliente: <span style="color: red;">*</span></label>
+                <input type="text" id="nombreCliente" required placeholder="Ej: Juan Pérez">
+                
+                <label for="fechaClienteCredito">Fecha del Crédito: <span style="color: red;">*</span></label>
+                <input type="date" id="fechaClienteCredito" required>
+                
+                <label for="productoClienteCredito">Producto/Concepto: <span style="color: red;">*</span></label>
+                <input type="text" id="productoClienteCredito" required placeholder="Ej: Mercancía general">
+                
+                <label for="cantidadClienteCredito">Cantidad: <span style="color: red;">*</span></label>
+                <input type="text" id="cantidadClienteCredito" value="1" required placeholder="Ej: 2">
+                
+                <label for="precioClienteCredito">Precio Unitario: <span style="color: red;">*</span></label>
+                <input type="text" id="precioClienteCredito" required placeholder="Ej: 1500.50">
+                
+                <label for="observacionesClienteCredito">Observaciones:</label>
+                <textarea id="observacionesClienteCredito" placeholder="Ej: Pago a 30 días" style="resize: vertical; min-height: 60px;"></textarea>
+                
+                <button type="submit" class="btn-primary">Crear Cliente y Registrar Crédito</button>
+            </form>
+        </div>
+
+        <!-- Importar Excel -->
+        <div class="import-container">
+            <h2>📥 Importar Datos desde Excel</h2>
+            <button id="importBtn" class="btn-secondary">Importar Archivo Excel</button>
+            <button id="refreshBtn" class="btn-danger">Limpiar Todo</button>
+            <input type="file" id="excel-input" accept=".xlsx,.xls" style="display: none;">
+        </div>
+    </div>
+
+    <!-- ====== VISTA DETALLE ====== -->
+    <div id="vista-detalle" class="vista-oculta">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <div>
+                <button id="volverBtn" class="btn-back">← Volver al Inicio</button>
+                <h2 id="nombreClienteDetalle" style="margin-top: 10px; margin-bottom: 0;">Cliente: </h2>
+            </div>
+            <button id="pagarBtn" class="btn-pagar-global" style="height: fit-content; padding: 10px 20px; background-color: #27ae60; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 16px; transition: all 0.3s ease;">💰 Pagar</button>
+        </div>
+
+        <!-- Tabla de Movimientos -->
+        <div class="movimientos-container">
+            <h3>Movimientos del Cliente</h3>
+            <table id="movimientosTable">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Precio Unit.</th>
+                        <th>Crédito</th>
+                        <th>Pagos</th>
+                        <th>Observaciones</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="movimientosTableBody">
+                    <!-- Se llena dinámicamente -->
+                </tbody>
+                <tfoot>
+                    <tr class="fila-total">
+                        <td colspan="4"><strong>TOTAL PENDIENTE:</strong></td>
+                        <td id="totalCreditos">S/ 0.00</td>
+                        <td id="totalPagos">S/ 0.00</td>
+                        <td id="saldoPendiente" colspan="2"><strong>S/ 0.00</strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <!-- Formulario Agregar Crédito (Contextual) -->
+        <div class="agregar-credito-container">
+            <h3>Agregar Nuevo Crédito</h3>
+            <form id="formNuevoCredito">
+                <label for="fechaCredito">Fecha: <span style="color: red;">*</span></label>
+                <input type="date" id="fechaCredito" required>
+                
+                <label for="productoCredito">Producto: <span style="color: red;">*</span></label>
+                <input type="text" id="productoCredito" required placeholder="Ej: Mercancía">
+                
+                <label for="cantidadCredito">Cantidad: <span style="color: red;">*</span></label>
+                <input type="text" id="cantidadCredito" value="1" required placeholder="Ej: 2">
+                
+                <label for="precioCredito">Precio Unitario: <span style="color: red;">*</span></label>
+                <input type="text" id="precioCredito" required placeholder="Ej: 1500.50">
+                
+                <label for="observacionesCredito">Observaciones:</label>
+                <textarea id="observacionesCredito" placeholder="Ej: Nota importante" style="resize: vertical; min-height: 60px;"></textarea>
+                
+                <button type="submit" class="btn-primary">Registrar Crédito</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

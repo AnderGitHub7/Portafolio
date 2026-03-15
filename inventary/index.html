@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Inventario y Ventas</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════
+       TOP NAVIGATION BAR
+  ════════════════════════════════════════════════════════ -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <span class="brand-icon">📦</span>
+      <span class="brand-name">InvenPOS</span>
+    </div>
+    <div class="navbar-links">
+      <button class="nav-btn active" data-view="inventoryView" onclick="switchView('inventoryView')">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Inventario</span>
+      </button>
+      <button class="nav-btn" data-view="registerView" onclick="switchView('registerView')">
+        <span class="nav-icon">➕</span>
+        <span class="nav-label">Registro</span>
+      </button>
+      <button class="nav-btn" data-view="posView" onclick="switchView('posView')">
+        <span class="nav-icon">🛒</span>
+        <span class="nav-label">Punto de Venta</span>
+      </button>
+    </div>
+    <div class="navbar-right">
+      <span class="navbar-time" id="navTime"></span>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════════════════
+       VIEW 1: INVENTORY PANEL
+  ════════════════════════════════════════════════════════ -->
+  <div id="inventoryView" class="view active">
+    <div class="container">
+
+      <!-- Page title -->
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Panel de Inventario</h1>
+          <p class="page-subtitle">Resumen financiero y stock de productos</p>
+        </div>
+      </div>
+
+      <!-- Financial Dashboard -->
+      <div class="dashboard">
+        <div class="stat-card stat-blue">
+          <div class="stat-icon">💼</div>
+          <div class="stat-info">
+            <label>Inversión Total</label>
+            <div class="stat-value" id="statInversion">S/ 0.00</div>
+            <div class="stat-sub">Costo de compra × stock</div>
+          </div>
+        </div>
+        <div class="stat-card stat-green">
+          <div class="stat-icon">💰</div>
+          <div class="stat-info">
+            <label>Venta Potencial</label>
+            <div class="stat-value" id="statVentaPotencial">S/ 0.00</div>
+            <div class="stat-sub">Precio venta × stock</div>
+          </div>
+        </div>
+        <div class="stat-card stat-purple">
+          <div class="stat-icon">📈</div>
+          <div class="stat-info">
+            <label>Utilidad Proyectada</label>
+            <div class="stat-value" id="statUtilidad">S/ 0.00</div>
+            <div class="stat-sub">Venta potencial − inversión</div>
+          </div>
+        </div>
+        <div class="stat-card stat-orange">
+          <div class="stat-icon">📦</div>
+          <div class="stat-info">
+            <label>Total Productos</label>
+            <div class="stat-value" id="statTotal">0</div>
+            <div class="stat-sub" id="statCategories">0 categorías</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inventory Table -->
+      <div class="card">
+        <div class="card-header">
+          <h2>📋 Productos en Stock</h2>
+          <div class="search-wrapper">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="invSearchInput" placeholder="Buscar producto…" oninput="renderInventoryTable()" />
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Nombre</th>
+                <th>Categoría</th>
+                <th>Stock</th>
+                <th>P. Compra</th>
+                <th>P. Venta</th>
+                <th>Ganancia Unit.</th>
+                <th>Inversión</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="invTableBody"></tbody>
+          </table>
+          <div id="invEmptyState" class="empty-state">
+            <div class="empty-icon">🗂️</div>
+            <p>No hay productos. Ve a <strong>Registro</strong> para agregar el primero.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       VIEW 2: REGISTRATION MODULE
+  ════════════════════════════════════════════════════════ -->
+  <div id="registerView" class="view">
+    <div class="container container-narrow">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Módulo de Registro</h1>
+          <p class="page-subtitle">Agrega nuevos productos al inventario</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>➕ Nuevo Producto</h2>
+        </div>
+        <div class="form-body">
+          <div class="form-grid">
+            <div class="form-group form-full">
+              <label for="prodName">Nombre del Producto <span class="required">*</span></label>
+              <input type="text" id="prodName" placeholder="Ej: Arroz Costeño 1kg" />
+            </div>
+            <div class="form-group">
+              <label for="prodCategory">Categoría <span class="required">*</span></label>
+              <select id="prodCategory">
+                <option value="">Seleccionar…</option>
+                <option value="Alimentos">🍎 Alimentos</option>
+                <option value="Bebidas">🥤 Bebidas</option>
+                <option value="Limpieza">🧹 Limpieza</option>
+                <option value="Electrónica">💻 Electrónica</option>
+                <option value="Ropa">👕 Ropa</option>
+                <option value="Hogar">🏠 Hogar</option>
+                <option value="Oficina">📎 Oficina</option>
+                <option value="Salud">💊 Salud</option>
+                <option value="Otro">📦 Otro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="prodQty">Stock Inicial <span class="required">*</span></label>
+              <input type="number" id="prodQty" placeholder="0" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="prodBuy">Precio de Compra (S/) <span class="required">*</span></label>
+              <div class="input-prefix-wrapper">
+                <span class="input-prefix">S/</span>
+                <input type="number" id="prodBuy" placeholder="0.00" min="0" step="0.01" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="prodSell">Precio de Venta (S/) <span class="required">*</span></label>
+              <div class="input-prefix-wrapper">
+                <span class="input-prefix">S/</span>
+                <input type="number" id="prodSell" placeholder="0.00" min="0" step="0.01" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Live preview -->
+          <div class="form-preview" id="formPreview">
+            <div class="preview-item">
+              <span>Ganancia unitaria</span>
+              <strong id="previewGanancia">S/ 0.00</strong>
+            </div>
+            <div class="preview-item">
+              <span>Margen</span>
+              <strong id="previewMargen">0%</strong>
+            </div>
+            <div class="preview-item">
+              <span>Inversión inicial</span>
+              <strong id="previewInversion">S/ 0.00</strong>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="addProduct()">
+              <span>＋</span> Agregar Producto
+            </button>
+            <button class="btn btn-ghost" onclick="clearForm()">
+              Limpiar
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       VIEW 3: POINT OF SALE (POS)
+  ════════════════════════════════════════════════════════ -->
+  <div id="posView" class="view">
+    <div class="container">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Punto de Venta</h1>
+          <p class="page-subtitle">Selecciona un producto para registrar una venta</p>
+        </div>
+        <div class="pos-summary-bar">
+          <div class="pos-summary-item">
+            <span>Ventas hoy</span>
+            <strong id="posSalesToday">0</strong>
+          </div>
+          <div class="pos-summary-item">
+            <strong id="posRevenueToday">S/ 0.00</strong>
+            <span>Ingresos hoy</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Big search -->
+      <div class="pos-search-wrapper">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="posSearchInput" placeholder="Buscar producto para vender…" oninput="renderPosGrid()" />
+      </div>
+
+      <!-- Product grid -->
+      <div class="pos-grid" id="posGrid"></div>
+      <div id="posEmptyState" class="empty-state" style="display:none;">
+        <div class="empty-icon">🔍</div>
+        <p id="posEmptyMsg">No hay productos disponibles.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SELL MODAL
+  ════════════════════════════════════════════════════════ -->
+  <div id="sellModal" class="modal-overlay" onclick="closeSellModal(event)">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🛒 Registrar Venta</h3>
+        <button class="modal-close" onclick="closeSellModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-product-name" id="modalProductName">—</div>
+        <div class="modal-product-price" id="modalProductPrice">S/ 0.00</div>
+        <div class="modal-stock-info" id="modalStockInfo">Stock disponible: 0</div>
+        <div class="modal-qty-row">
+          <label>Cantidad a vender</label>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="changeQty(-1)">−</button>
+            <input type="number" id="sellQty" value="1" min="1" oninput="updateSellTotal()" />
+            <button class="qty-btn" onclick="changeQty(1)">＋</button>
+          </div>
+        </div>
+        <div class="modal-total-row">
+          <span>Total a cobrar</span>
+          <strong id="sellTotal">S/ 0.00</strong>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeSellModal()">Cancelar</button>
+        <button class="btn btn-success" onclick="confirmSell()">✓ Confirmar Venta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
